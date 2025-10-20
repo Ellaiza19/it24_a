@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+< lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,6 +15,10 @@
 
      <style>
         #map { height: 180px; }
+        .popup-image {
+            max-width: 200px;
+            height: auto;           
+        }
      </style>
      
 </head>
@@ -23,4 +27,39 @@
     <div id="map"></div>
     
 </body>
+<script>
+
+    function initMap(mapDataUrl){
+
+
+    var map = L.map('map').setView([8.360264078561636, 124.87323403348763], 17);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+console.log("Map loaded" + Date());
+
+fetch(mapDataUrl)
+    .then(response => response.json())
+    .then(data => {
+        data.forEach(pin=>{
+            const marker = L.marker([pin.lat,pin.lng]).addTo(map);
+            const img = `<img src='${pin.img}' class="popup-image">`;
+            marker.bindPopup(`${img}<br><b> ${pin.title} </b><br> ${pin.description}`);
+            
+            console.log(`${pin.name} Loaded ` +Date());
+
+        });
+    })
+    .catch(err=>console.error('Error loading JSON:', err));
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+    initMap('maps.json');
+
+})
+
+</script>
 </html>
+
